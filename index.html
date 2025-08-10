@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Start Here – JD's Game Night</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --ring: 0 0% 100%; }
+    html { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .glass { backdrop-filter: blur(8px); background: rgba(255,255,255,.7); }
+    .card { transition: transform .15s ease, box-shadow .2s ease; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    .shadow-soft { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06); }
+    .tag { font-size:.75rem; padding:.15rem .5rem; border-radius:9999px; }
+    .img-fallback { background-image: linear-gradient(135deg, #bae6fd 0%, #c4b5fd 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <!-- HERO -->
+  <header class="bg-gradient-to-br from-indigo-600 via-purple-600 to-rose-500 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Start Here – JD's Game Night</h1>
+          <p class="mt-2 max-w-2xl text-white/90">Curated by JD for Meg, Dylan, and Kris. Click a tab, skim the cards, pick a game. No homework required. 🙌</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag bg-white/20">Easy teaches</span>
+            <span class="tag bg-white/20">Great at 4</span>
+            <span class="tag bg-white/20">Trophy-ready mains</span>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-4 shadow-soft text-slate-900 w-full md:w-auto">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Collection snapshot</p>
+          <div id="snapshot" class="mt-1 font-semibold">Loading…</div>
+          <div class="mt-3 flex gap-2">
+            <button id="downloadJson" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm hover:bg-indigo-500">Download data</button>
+            <label class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm cursor-pointer hover:bg-white/50">
+              <input id="uploadJson" type="file" accept="application/json" class="hidden" />
+              Replace data
+            </label>
+          </div>
+          <p class="mt-2 text-xs text-slate-600">Tip: you (or friends) can swap images/notes by uploading a JSON. No build needed.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col md:flex-row gap-3 md:items-center">
+        <div class="flex gap-2 flex-wrap" id="tabs"></div>
+        <div class="flex-1"></div>
+        <div class="relative">
+          <input id="search" placeholder="Search titles…" class="w-full md:w-72 rounded-xl py-2.5 pl-10 pr-3 bg-white/90 text-slate-800 placeholder:text-slate-400 shadow-soft outline-none focus:ring-2 focus:ring-white/70"/>
+          <i data-lucide="search" class="w-5 h-5 absolute left-3 top-2.5 text-slate-400"></i>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Two-game menus -->
+    <section class="mb-10">
+      <h2 class="text-2xl font-bold">Ready‑to‑run menus</h2>
+      <p class="text-slate-600 mt-1">One quick icebreaker, then a main event for the trophy.</p>
+      <div class="mt-4 grid sm:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white shadow-soft p-4 flex items-center justify-between">
+          <div>
+            <div class="font-semibold">Menu A — Chill & Cheery</div>
+            <div class="text-slate-600 text-sm">The Crew (20–30m) → Everdell (90–110m)</div>
+          </div>
+          <div class="flex gap-2">
+            <span class="tag bg-emerald-100 text-emerald-900">Co‑op warm‑up</span>
+            <span class="tag bg-indigo-100 text-indigo-900">Trophy</span>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white shadow-soft p-4 flex items-center justify-between">
+          <div>
+            <div class="font-semibold">Menu B — Classic & Chatty</div>
+            <div class="text-slate-600 text-sm">Codenames: Marvel (15–25m) → Ticket to Ride (60–90m)</div>
+          </div>
+          <div class="flex gap-2">
+            <span class="tag bg-amber-100 text-amber-900">Quick talky opener</span>
+            <span class="tag bg-indigo-100 text-indigo-900">Trophy</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section>
+      <div id="grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-16 py-10 text-center text-slate-500">
+      <div class="text-sm">Built for JD’s group: Meg • Dylan • Kris • You. Static site, GitHub Pages‑ready.</div>
+      <div class="text-xs mt-2">Images are hot‑linked from publisher/retailer pages where provided. You can swap any image via the ✏️ button on a card or by uploading JSON.</div>
+    </footer>
+  </main>
+
+  <template id="card-tpl">
+    <article class="card rounded-2xl overflow-hidden bg-white shadow-soft border border-slate-100 flex flex-col">
+      <div class="relative aspect-[16/10] bg-slate-200 img-fallback">
+        <img class="w-full h-full object-cover" alt="" />
+        <button title="Change image URL" class="absolute top-2 right-2 bg-white/90 rounded-full p-2 shadow-soft hover:bg-white">
+          <i data-lucide="pencil" class="w-4 h-4 text-slate-700"></i>
+        </button>
+      </div>
+      <div class="p-4 flex flex-col gap-3">
+        <div>
+          <h3 class="font-semibold text-lg"></h3>
+          <div class="text-slate-600 text-sm"></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5"></div>
+        <p class="text-sm text-slate-700 leading-snug"></p>
+      </div>
+    </article>
+  </template>
+
+  <script>
+  (function(){
+    'use strict';
+
+    // ---- Data -------------------------------------------------------------
+    const DATA = {
+      snapshot: {
+        // Fill if you want exact values; otherwise a friendly fallback shows
+        total: undefined,
+        medianWeight: undefined,
+        pct4p: undefined
+      },
+      games: [
+        // ---- Starter lane (super friendly) ----
+        {
+          title: "The Crew: The Quest for Planet Nine",
+          year: 2019,
+          players: "3–5 (best 4)",
+          time: "20–30m",
+          weight: 2.05,
+          cats: ["Starter","Quick","Co‑op"],
+          why: "Learn as you go. Mission 1–3 sync the table fast.",
+          img: "https://m.media-amazon.com/images/I/81GgV5b-gyL._AC_SL1500_.jpg",
+          src: "Thames & Kosmos store",
+          href: "https://store.thamesandkosmos.com/products/the-crew"
+        },
+        {
+          title: "Qwixx",
+          year: 2013,
+          players: "2–5",
+          time: "15m",
+          weight: 1.18,
+          cats: ["Starter","Quick"],
+          why: "Everyone plays every roll. Zero downtime.",
+          img: "https://m.media-amazon.com/images/I/71pGxJ3WpoL._AC_SL1500_.jpg",
+          src: "NSV / Amazon",
+          href: "https://www.nsv.de/en/qwixx-our-classic/"
+        },
+        {
+          title: "Codenames: Marvel",
+          year: 2017,
+          players: "4–8",
+          time: "15–25m",
+          weight: 1.45,
+          cats: ["Starter","Quick","Party"],
+          why: "Familiar heroes, fast laughs, big table talk.",
+          img: "https://m.media-amazon.com/images/I/71yq0rE8G-L._AC_SL1500_.jpg",
+          src: "USAopoly / Amazon",
+          href: "https://www.amazon.com/USAopoly-CE011-000-Marvel-Codenames/dp/B06Y3R9XMJ"
+        },
+        {
+          title: "Exploding Kittens",
+          year: 2015,
+          players: "2–5",
+          time: "10–20m",
+          weight: 1.06,
+          cats: ["Starter","Quick","Party"],
+          why: "Silly, chaotic, over in a flash.",
+          img: "https://m.media-amazon.com/images/I/81kNTmJw9bL._AC_SL1500_.jpg",
+          src: "Exploding Kittens / Amazon",
+          href: "https://www.explodingkittens.com/products/exploding-kittens-original-edition"
+        },
+        {
+          title: "Sushi Go Party!",
+          year: 2016,
+          players: "2–8",
+          time: "20–30m",
+          weight: 1.67,
+          cats: ["Starter","Quick","Party"],
+          why: "Draft, laugh, and score cute sushi. Easy win.",
+          img: "https://m.media-amazon.com/images/I/81w-0+qQfIL._AC_SL1500_.jpg",
+          src: "Gamewright / Amazon",
+          href: "https://gamewright.com/product/Sushi-Go-Party"
+        },
+        {
+          title: "Ticket to Ride",
+          year: 2004,
+          players: "2–5 (best 4)",
+          time: "45–75m",
+          weight: 1.9,
+          cats: ["Starter","Trophy"],
+          why: "Route building + secret goals = great first trophy night.",
+          img: "https://m.media-amazon.com/images/I/81E6C6s+usL._AC_SL1500_.jpg",
+          src: "Days of Wonder / Amazon",
+          href: "https://tickettorideboardgame.com/"
+        },
+
+        // ---- Co-op corner ----
+        {
+          title: "Sky Team (2‑player)",
+          year: 2023,
+          players: "2",
+          time: "25m",
+          weight: 2.22,
+          cats: ["Co‑op","Quick"],
+          why: "Pilot + co‑pilot teamwork. Great side table while others arrive.",
+          img: "https://m.media-amazon.com/images/I/81jWmGmTRQL._AC_SL1500_.jpg",
+          src: "Scorpion Masqué / Amazon",
+          href: "https://www.scorpionmasque.com/en/sky-team"
+        },
+
+        // ---- Trophy candidates (main event) ----
+        {
+          title: "Everdell",
+          year: 2018,
+          players: "1–4",
+          time: "90–110m",
+          weight: 3.0,
+          cats: ["Trophy"],
+          why: "Build a woodland engine. Gorgeous production, clear winner.",
+          img: "https://m.media-amazon.com/images/I/91a3m2YfEDL._AC_SL1500_.jpg",
+          src: "Starling Games / Amazon",
+          href: "https://tycoongames.com/collections/everdell"
+        },
+        {
+          title: "Catan",
+          year: 1995,
+          players: "3–4",
+          time: "60–90m",
+          weight: 2.28,
+          cats: ["Trophy"],
+          why: "Trades and table talk. Iconic trophy showdown.",
+          img: "https://m.media-amazon.com/images/I/71c8tQd7dBL._AC_SL1500_.jpg",
+          src: "Catan Studio / Amazon",
+          href: "https://www.catan.com/"
+        },
+        {
+          title: "Cascadia",
+          year: 2021,
+          players: "1–4",
+          time: "40–60m",
+          weight: 2.15,
+          cats: ["Trophy","Starter"],
+          why: "Chill puzzle with meaningful choices. Easy teach.",
+          img: "https://m.media-amazon.com/images/I/81QJg9m2ITL._AC_SL1500_.jpg",
+          src: "AEG / Amazon",
+          href: "https://www.alderac.com/cascadia/"
+        },
+        {
+          title: "Calico",
+          year: 2020,
+          players: "1–4",
+          time: "35–45m",
+          weight: 2.3,
+          cats: ["Trophy","Quick"],
+          why: "Tight, satisfying tile puzzle. Low conflict, high payoff.",
+          img: "https://m.media-amazon.com/images/I/918Eo3FvQzL._AC_SL1500_.jpg",
+          src: "Flatout / Amazon",
+          href: "https://flatout.games/calico/"
+        },
+        {
+          title: "Disney Villainous",
+          year: 2018,
+          players: "2–6",
+          time: "75–120m",
+          weight: 2.59,
+          cats: ["Trophy"],
+          why: "Asymmetric race to your villain’s objective. Dripping with theme.",
+          img: "https://m.media-amazon.com/images/I/71e8I7Hn1pL._AC_SL1500_.jpg",
+          src: "Ravensburger / Amazon",
+          href: "https://www.disneyravensburger.com/products/disney-villainous"
+        }
+      ]
+    };
+
+    // ---- UI -------------------------------------------------------------
+    const TABS_DEF = Object.freeze([
+      { id: 'All', label: 'All' },
+      { id: 'Starter', label: 'Starter lane' },
+      { id: 'Quick', label: 'Quick plays' },
+      { id: 'Co‑op', label: 'Co‑op' },
+      { id: 'Trophy', label: 'Trophy candidates' },
+    ]);
+
+    function initSite(){
+      const $tabs = document.getElementById('tabs');
+      const $grid = document.getElementById('grid');
+      const $tpl  = document.getElementById('card-tpl');
+      const $search = document.getElementById('search');
+      const $snapshot = document.getElementById('snapshot');
+
+      // snapshot text (fallback if exact stats not set)
+      const snap = DATA.snapshot;
+      $snapshot.textContent = (snap.total && snap.medianWeight && snap.pct4p)
+        ? `${snap.total} games • median weight ${snap.medianWeight.toFixed(2)} • ${Math.round(snap.pct4p)}% play 4+`
+        : `Plays great at 4 • fast teaches • clear winners`;
+
+      // build tabs (idempotent)
+      $tabs.innerHTML = '';
+      let active = 'All';
+      TABS_DEF.forEach(t => {
+        const b = document.createElement('button');
+        b.textContent = t.label;
+        b.className = `px-3 py-2 rounded-xl text-sm font-medium border border-white/30 hover:bg-white/20 ${t.id===active? 'bg-white/30' : 'bg-white/10'}`;
+        b.onclick = () => { active = t.id; render(); [...$tabs.children].forEach(x=>x.classList.remove('bg-white/30')); b.classList.add('bg-white/30'); };
+        $tabs.appendChild(b);
+      });
+
+      // search (bind once)
+      if (!$search.dataset.bound) {
+        $search.addEventListener('input', (e)=>{ q = e.target.value.toLowerCase().trim(); render(); });
+        $search.dataset.bound = '1';
+      }
+
+      // local overrides for images
+      const IMG_OVERRIDES_KEY = 'jd-game-imgs';
+      const overrides = JSON.parse(localStorage.getItem(IMG_OVERRIDES_KEY) || '{}');
+
+      // query state
+      let q = '';
+
+      function render(){
+        $grid.innerHTML = '';
+        const list = DATA.games.filter(g => (active==='All' || g.cats.includes(active)) && (!q || g.title.toLowerCase().includes(q)) );
+        list.forEach(g => {
+          const node = $tpl.content.firstElementChild.cloneNode(true);
+          const img = node.querySelector('img');
+          const title = node.querySelector('h3');
+          const sub = node.querySelector('h3 + div');
+          const tags = node.querySelector('.flex.flex-wrap');
+          const why = node.querySelector('p');
+          const btn = node.querySelector('button');
+
+          const key = g.title;
+          const imgUrl = overrides[key] || g.img;
+          if (imgUrl) {
+            img.src = imgUrl;
+            img.alt = `${g.title} box`;
+            img.onerror = () => { img.removeAttribute('src'); };
+          }
+
+          title.textContent = g.title;
+          sub.textContent = `${g.players} • ${g.time} • wt ${g.weight ?? ''}`;
+
+          g.cats.forEach(c => {
+            const s = document.createElement('span');
+            s.className = 'tag bg-slate-100 text-slate-800';
+            s.textContent = c;
+            tags.appendChild(s);
+          });
+
+          why.textContent = g.why;
+
+          btn.addEventListener('click', () => {
+            const url = prompt(`Paste an image URL for "${g.title}"` , imgUrl || '');
+            if (url!==null) {
+              overrides[key] = url.trim();
+              localStorage.setItem(IMG_OVERRIDES_KEY, JSON.stringify(overrides));
+              render();
+            }
+          });
+
+          node.addEventListener('click', (e)=>{
+            if (e.target.closest('button')) return; // ignore edit click
+            if (g.href) window.open(g.href, '_blank');
+          });
+
+          $grid.appendChild(node);
+        });
+
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'text-slate-500';
+          empty.textContent = 'No matches. Try another tab or clear search.';
+          $grid.appendChild(empty);
+        }
+      }
+
+      // export/import JSON (bind once)
+      const $dl = document.getElementById('downloadJson');
+      if (!$dl.dataset.bound) {
+        $dl.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ snapshot: DATA.snapshot, games: DATA.games, overrides: JSON.parse(localStorage.getItem('jd-game-imgs')||'{}') }, null, 2)], {type:'application/json'});
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'game-night-data.json';
+          a.click();
+        });
+        $dl.dataset.bound = '1';
+      }
+
+      const $ul = document.getElementById('uploadJson');
+      if (!$ul.dataset.bound) {
+        $ul.addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const text = await file.text();
+          try {
+            const json = JSON.parse(text);
+            if (json.overrides) localStorage.setItem('jd-game-imgs', JSON.stringify(json.overrides));
+            if (Array.isArray(json.games)) DATA.games = json.games; // allow full data swap
+            if (json.snapshot) DATA.snapshot = json.snapshot;
+            location.reload();
+          } catch (err) {
+            alert('Invalid JSON');
+          }
+        });
+        $ul.dataset.bound = '1';
+      }
+
+      render();
+      setTimeout(()=>window.lucide && window.lucide.createIcons(), 0);
+    }
+
+    // ---- Init (idempotent) ----------------------------------------------
+    initSite();
+
+    // ---- Tiny tests (visible in DevTools console) -----------------------
+    try {
+      // Call twice to ensure no duplicate tabs / listeners
+      initSite();
+      const expectedTabs = TABS_DEF.length;
+      const actualTabs = document.querySelectorAll('#tabs button').length;
+      console.assert(actualTabs === expectedTabs, `Tabs duplicated: ${actualTabs} vs ${expectedTabs}`);
+      console.assert(document.querySelectorAll('#grid .card').length > 0, 'Cards should render');
+    } catch (e) {
+      console.warn('Init self-test failed:', e);
+    }
+
+  })();
+  </script>
+</body>
+</html>
